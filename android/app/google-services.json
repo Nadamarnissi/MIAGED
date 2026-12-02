@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "739914340710",
+    "project_id": "miaged-b1379",
+    "storage_bucket": "miaged-b1379.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:739914340710:android:3ee34a3fbece3d950fd0a7",
+        "android_client_info": {
+          "package_name": "ma.emsi.marnissi.miaged"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBp7P-SxsTatOTGR7NnIzFuAl6T6O39F2s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
