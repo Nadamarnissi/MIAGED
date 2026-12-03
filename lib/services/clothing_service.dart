@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/clothing.dart';
 
 class ClothingService {
@@ -14,8 +15,21 @@ class ClothingService {
     );
   }
 
-  // Ajout d'un vêtement dans Firestore.
+  // Ajout d'un nouveau vêtement.
   Future<void> addClothing(Clothing clothing) async {
     await _collection.add(clothing.toFirestore());
+  }
+
+  // Modification sans changer le propriétaire du vêtement.
+  Future<void> updateClothing(Clothing clothing) async {
+    final data = clothing.toFirestore();
+    data.remove('ownerId');
+
+    await _collection.doc(clothing.id).update(data);
+  }
+
+  // Suppression définitive du vêtement du catalogue.
+  Future<void> deleteClothing(String clothingId) async {
+    await _collection.doc(clothingId).delete();
   }
 }
