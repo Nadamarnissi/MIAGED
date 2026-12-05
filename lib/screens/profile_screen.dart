@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/app_user.dart';
 import '../services/user_service.dart';
+import 'clothing_form_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -148,6 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  // Sélection de la date de naissance.
   Future<void> _selectBirthday() async {
     final now = DateTime.now();
 
@@ -166,11 +168,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _birthdayController.text = '$day/$month/${date.year}';
   }
 
+  // Ajout accessible à tous les utilisateurs connectés.
+  Future<void> _addClothing() async {
+    if (_isSaving ||
+        FirebaseAuth.instance.currentUser == null) {
+      return;
+    }
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const ClothingFormScreen(),
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     try {
       await FirebaseAuth.instance.signOut();
     } catch (e) {
-      _showMessage('Impossible de se déconnecter', error: true);
+      _showMessage(
+        'Impossible de se déconnecter',
+        error: true,
+      );
     }
   }
 
@@ -207,13 +226,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             key: _formKey,
             child: Column(
               children: [
-                CircleAvatar(
+                const CircleAvatar(
                   radius: 45,
                   backgroundColor: Colors.teal,
                   child: Icon(
-                    _user!.isAdmin
-                        ? Icons.admin_panel_settings
-                        : Icons.person,
+                    Icons.person,
                     size: 50,
                     color: Colors.white,
                   ),
@@ -221,9 +238,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 const SizedBox(height: 16),
 
-                Text(
-                  _user!.isAdmin ? 'Administrateur' : 'Client',
-                  style: const TextStyle(
+                const Text(
+                  'Mon profil',
+                  style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -247,6 +264,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 TextFormField(
                   controller: _passwordController,
+                  enabled: !_isSaving,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     labelText: 'Password',
@@ -273,14 +291,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         value.length < 6) {
                       return 'Minimum 6 caractères';
                     }
+
                     return null;
                   },
                 ),
 
                 if (_passwordController.text.isNotEmpty) ...[
                   const SizedBox(height: 16),
+
                   TextFormField(
                     controller: _currentPasswordController,
+                    enabled: !_isSaving,
                     obscureText: true,
                     decoration: const InputDecoration(
                       labelText: 'Mot de passe actuel',
@@ -291,6 +312,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       if (value == null || value.isEmpty) {
                         return 'Saisissez votre mot de passe actuel';
                       }
+
                       return null;
                     },
                   ),
@@ -300,6 +322,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 TextFormField(
                   controller: _birthdayController,
+                  enabled: !_isSaving,
                   readOnly: true,
                   onTap: _selectBirthday,
                   decoration: const InputDecoration(
@@ -313,6 +336,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 TextFormField(
                   controller: _addressController,
+                  enabled: !_isSaving,
                   decoration: const InputDecoration(
                     labelText: 'Adresse',
                     prefixIcon: Icon(Icons.home_outlined),
@@ -324,13 +348,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 TextFormField(
                   controller: _postalCodeController,
+                  enabled: !_isSaving,
                   keyboardType: TextInputType.number,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                   ],
                   decoration: const InputDecoration(
                     labelText: 'Code postal',
-                    prefixIcon: Icon(Icons.local_post_office_outlined),
+                    prefixIcon: Icon(
+                      Icons.local_post_office_outlined,
+                    ),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -339,6 +366,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 TextFormField(
                   controller: _cityController,
+                  enabled: !_isSaving,
                   decoration: const InputDecoration(
                     labelText: 'Ville',
                     prefixIcon: Icon(Icons.location_city),
@@ -356,6 +384,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: const Icon(Icons.save_outlined),
                     label: Text(
                       _isSaving ? 'Enregistrement...' : 'Valider',
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // Bouton disponible pour tous les utilisateurs.
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: OutlinedButton.icon(
+                    onPressed: _isSaving ? null : _addClothing,
+                    icon: const Icon(Icons.add_circle_outline),
+                    label: const Text('Ajouter un vêtement'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.teal,
                     ),
                   ),
                 ),

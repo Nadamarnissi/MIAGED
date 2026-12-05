@@ -1,17 +1,31 @@
-# miaged
+# MIAGED
 
-A new Flutter project.
+## 1. Identifiants des utilisateurs
 
-## Getting Started
+**User1**
+- Login : user1@miaged.test
+- Password : Miaged123!
 
-This project is a starting point for a Flutter application.
+**User2**
+- Login : user2@miaged.test
+- Password : Miaged456!
 
-A few resources to get you started if this is your first Flutter project:
+## 2. Liens des photos du catalogue
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **Pantalon :** https://res.cloudinary.com/rtg4insr/image/upload/v1796502872/ss1wexs9moksmlifivqm.jpg
+- **Veste :** https://res.cloudinary.com/rtg4insr/image/upload/v1796494536/crn7vqbzd8nkbmpm4pmp.jpg
+- **Haut simple :** https://res.cloudinary.com/rtg4insr/image/upload/v1796503029/rats5fnrxpubq6wjvqle.jpg
+- **Short :** https://res.cloudinary.com/rtg4insr/image/upload/v1796501788/ptlu7zynmr56msfy6zbc.jpg
+- **Haut :** https://res.cloudinary.com/rtg4insr/image/upload/v1796501646/cj5yr47udnaslgnp2auu.jpg
+- **Jupe :** https://res.cloudinary.com/rtg4insr/image/upload/v1796405336/fddyxgjxicofevqg1qku.webp
+- **Robe :** https://res.cloudinary.com/rtg4insr/image/upload/v1796404884/bizd1y6ipttdot4isrxv.jpg
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 3. Exécution de l'application
+
+L'application a été exécutée et testée sur Google Chrome (version Web), depuis Visual Studio Code sur macOS.
+
+Commande d'exécution :
+
+`flutter run -d chrome --web-port=8080`
+
+Adresse locale : http://localhost:8080

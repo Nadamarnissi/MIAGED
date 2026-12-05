@@ -1,30 +1,24 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:miaged/main.dart';
+import 'package:miaged/models/clothing.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('Création et vérification des données d’un vêtement', () {
+    final clothing = Clothing(
+      id: 'test-001',
+      title: 'T-shirt classique',
+      category: 'Haut',
+      size: 'M',
+      brand: 'Zara',
+      price: 120.0,
+      imageUrl: 'https://example.com/image.jpg',
+      ownerId: 'test-user',
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(clothing.title, 'T-shirt classique');
+    expect(clothing.category, 'Haut');
+    expect(clothing.size, 'M');
+    expect(clothing.brand, 'Zara');
+    expect(clothing.price, 120.0);
+    expect(clothing.ownerId, 'test-user');
   });
 }

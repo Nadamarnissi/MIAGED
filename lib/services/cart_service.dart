@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/clothing.dart';
+import '../models/cart_item.dart';
 
 class CartService {
   CollectionReference<Map<String, dynamic>> get _cart {
@@ -17,21 +18,89 @@ class CartService {
         .collection('cart');
   }
 
-  // Un identifiant unique par vêtement évite les doublons.
+  // Compatibilité avec les anciens documents Firestore.
+  int _readQuantity(Map<String, dynamic>? data) {
+    final quantity = data?['quantity'];
+
+    return quantity is int && quantity > 0
+        ? quantity
+        : 1;
+  }
+
+  // Ajout d'un article ou augmentation de sa quantité.
   Future<void> addToCart(Clothing clothing) async {
-    await _cart.doc(clothing.id).set(clothing.toFirestore());
+    final doc = _cart.doc(clothing.id);
+
+    await FirebaseFirestore.instance.runTransaction(
+      (transaction) async {
+        final snapshot = await transaction.get(doc);
+
+        if (snapshot.exists) {
+          final quantity = _readQuantity(snapshot.data());
+
+          transaction.update(doc, {
+            'quantity': quantity + 1,
+          });
+        } else {
+          transaction.set(doc, {
+            ...clothing.toFirestore(),
+            'quantity': 1,
+          });
+        }
+      },
+    );
   }
 
   // Récupération du panier en temps réel.
-  Stream<List<Clothing>> getCartItems() {
+  Stream<List<CartItem>> getCartItems() {
     return _cart.snapshots().map(
       (snapshot) => snapshot.docs
-          .map((doc) => Clothing.fromFirestore(doc))
+          .map(CartItem.fromFirestore)
           .toList(),
     );
   }
 
-  // Suppression d'un article du panier personnel.
+  // Augmentation atomique de la quantité.
+  Future<void> increaseQuantity(String clothingId) async {
+    final doc = _cart.doc(clothingId);
+
+    await FirebaseFirestore.instance.runTransaction(
+      (transaction) async {
+        final snapshot = await transaction.get(doc);
+
+        if (!snapshot.exists) return;
+
+        final quantity = _readQuantity(snapshot.data());
+
+        transaction.update(doc, {
+          'quantity': quantity + 1,
+        });
+      },
+    );
+  }
+
+  // Diminution de la quantité sans descendre sous 1.
+  Future<void> decreaseQuantity(String clothingId) async {
+    final doc = _cart.doc(clothingId);
+
+    await FirebaseFirestore.instance.runTransaction(
+      (transaction) async {
+        final snapshot = await transaction.get(doc);
+
+        if (!snapshot.exists) return;
+
+        final quantity = _readQuantity(snapshot.data());
+
+        if (quantity > 1) {
+          transaction.update(doc, {
+            'quantity': quantity - 1,
+          });
+        }
+      },
+    );
+  }
+
+  // Suppression complète de l'article.
   Future<void> removeFromCart(String clothingId) async {
     await _cart.doc(clothingId).delete();
   }
